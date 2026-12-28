@@ -1850,11 +1850,19 @@ def _fetch_qq_a_realtime(sina_symbol: str) -> dict[str, Any]:
         parts = m.group(1).split("~")
         if len(parts) < 47:
             return {}
+        price = _safe_float(parts[3])
         mv_yi = _safe_float(parts[45])
-        shares = _safe_float(parts[72]) if len(parts) > 72 else None
+        # parts[72] is float/A-share shares only (omits H-shares & restricted shares);
+        # parts[73] is total issued shares (A+H). Fall back to total_mv / price before parts[72].
+        shares = _safe_float(parts[73]) if len(parts) > 73 else None
+        if not (shares and shares > 0):
+            if mv_yi and mv_yi > 0 and price and price > 0:
+                shares = (mv_yi * 1e8) / price
+            elif len(parts) > 72:
+                shares = _safe_float(parts[72])
         return {
             "name": str(parts[1] or "").strip(),
-            "price": _safe_float(parts[3]),
+            "price": price,
             "prev_close": _safe_float(parts[4]),
             "open": _safe_float(parts[5]),
             "high": _safe_float(parts[33]),

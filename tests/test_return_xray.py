@@ -730,5 +730,30 @@ class TestMarketDataZeroHeavyDeps(unittest.TestCase):
         self.assertIn("100亿", html_memo)
         self.assertIn("15x", html_memo)
 
+    def test_qq_a_realtime_uses_total_shares_parts73_for_ah_dual_listed(self):
+        from unittest.mock import patch
+
+        from stock_return_xray.engine import _fetch_qq_a_realtime
+
+        parts = [""] * 76
+        parts[1] = "紫金矿业"
+        parts[3] = "24.58"
+        parts[4] = "24.86"
+        parts[5] = "24.80"
+        parts[33] = "25.00"
+        parts[34] = "24.40"
+        parts[39] = "9.15"
+        parts[44] = "5065.11"
+        parts[45] = "6537.21"
+        parts[46] = "3.13"
+        parts[72] = "20606643140"  # A-share float shares only
+        parts[73] = "26595648241"  # Total issued A+H shares
+        payload = f'v_sh601899="{"~".join(parts)}";'
+
+        with patch("stock_return_xray.engine.requests.get_text", return_value=payload):
+            rt = _fetch_qq_a_realtime("sh601899")
+        self.assertAlmostEqual(rt["total_shares"], 26595648241.0, places=1)
+        self.assertAlmostEqual(rt["total_mv"], 6537.21e8, places=1)
+
 if __name__ == "__main__":
     unittest.main()
