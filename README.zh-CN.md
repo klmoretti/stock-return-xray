@@ -10,8 +10,10 @@
 
 > **在线交互式示例（GitHub Pages — 单文件离线 HTML，桌面与手机自适应）：**
 > - [在线 Demo 导航页](https://klmoretti.github.io/stock-return-xray/)
-> - [贵州茅台（`600519.SH`，A 股 25 年全史 + 剥离 8 次送转 + 深度研判）](https://klmoretti.github.io/stock-return-xray/600519_moutai.html)
+> - [贵州茅台（`600519.SH`，A 股 25 年全史 + 剥离 8 次送转 + 零摊薄现金牛）](https://klmoretti.github.io/stock-return-xray/600519_moutai.html)
 > - [腾讯控股（`00700.HK`，港股跨币种点时汇率 + 1 拆 5 + 实物派息 + 回购增厚）](https://klmoretti.github.io/stock-return-xray/00700_tencent.html)
+> - [紫金矿业（`601899.SH`，资源周期并购扩股 `0.82x` + PE 0.2% vs PB 44% 估值剪刀差）](https://klmoretti.github.io/stock-return-xray/601899_zijin.html)
+> - [宁德时代（`300750.SZ`，创业板高成长杀估值 + 近 5 年负回报窗口 Carino 归因）](https://klmoretti.github.io/stock-return-xray/300750_catl.html)
 
 ---
 

@@ -10,8 +10,10 @@ English | [简体中文](README.zh-CN.md)
 
 > **Live Interactive Demos (GitHub Pages — single-file offline HTML, mobile-responsive):**
 > - [Interactive Demo Hub](https://klmoretti.github.io/stock-return-xray/)
-> - [Kweichow Moutai (`600519.SH`, A-share)](https://klmoretti.github.io/stock-return-xray/600519_moutai.html)
-> - [Tencent Holdings (`00700.HK`, HK cross-currency + split + buybacks)](https://klmoretti.github.io/stock-return-xray/00700_tencent.html)
+> - [Kweichow Moutai (`600519.SH`, A-share zero-dilution compounder)](https://klmoretti.github.io/stock-return-xray/600519_moutai.html)
+> - [Tencent Holdings (`00700.HK`, HK cross-currency + 1-for-5 split + buybacks)](https://klmoretti.github.io/stock-return-xray/00700_tencent.html)
+> - [Zijin Mining (`601899.SH`, cyclical M&A dilution vs. PE/PB divergence)](https://klmoretti.github.io/stock-return-xray/601899_zijin.html)
+> - [CATL (`300750.SZ`, ChiNext valuation compression & negative 5Y window attribution)](https://klmoretti.github.io/stock-return-xray/300750_catl.html)
 
 ---
 
