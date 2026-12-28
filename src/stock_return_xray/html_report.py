@@ -141,7 +141,8 @@ def _render_markdown_block(md_text: str) -> str:
             if not in_ul:
                 out.append('<ul class="memo-list">')
                 in_ul = True
-            out.append(f"<li>{_inline_md(re.sub(r'^\d+\.\s+', '', line))}</li>")
+            item_text = re.sub(r"^\d+\.\s+", "", line)
+            out.append(f"<li>{_inline_md(item_text)}</li>")
         else:
             _flush_list()
             out.append(f'<p class="memo-p">{_inline_md(line)}</p>')
