@@ -755,5 +755,53 @@ class TestMarketDataZeroHeavyDeps(unittest.TestCase):
         self.assertAlmostEqual(rt["total_shares"], 26595648241.0, places=1)
         self.assertAlmostEqual(rt["total_mv"], 6537.21e8, places=1)
 
+    def test_pe_cap_300_retains_growth_peak_and_tooltip_avoids_false_loss(self):
+        df = pd.DataFrame(
+            [
+                {"date": "2021-01-08", "close": 205.0, "hfq_close": 205.0},
+                {"date": "2021-01-15", "close": 420.0, "hfq_close": 420.0},
+            ]
+        )
+        fin = [FinancialRecord("2020-12-31", "2021-01-01", 100e8, 10e8)]
+        shares = {"2021-01-08": 10e8, "2021-01-15": 10e8}
+        ws = build_weekly_series(df, fin, shares)
+        self.assertEqual(ws[0]["pe"], 205.0)
+        self.assertIsNone(ws[1]["pe"])  # >300x capped from chart line
+
+        html = render_html_report(
+            {
+                "meta": {
+                    "code": "300750",
+                    "sina_symbol": "sz300750",
+                    "name": "测试成长",
+                    "ipo_date": "2021-01-08",
+                    "asof_date": "2021-01-15",
+                    "is_realtime_intraday": False,
+                    "price": 205.0,
+                    "total_shares_yi": 10.0,
+                    "total_mv_yi": 2050.0,
+                    "latest_report_date": "2020-12-31",
+                    "ttm_rev_yi": 100.0,
+                    "ttm_np_yi": 10.0,
+                    "pe_ttm": 205.0,
+                    "pb_em": 5.0,
+                    "db_shares_used": False,
+                },
+                "custom_window": None,
+                "summary_windows": [],
+                "phase_windows": [],
+                "pe_stats": {"current_pe": 205.0, "bands": {}},
+                "pb_stats": {"current_pb": 5.0, "bands": {}},
+                "diagnosis": {"archetype": "测试", "tags": [], "checklist": []},
+                "split_events": [],
+                "recent_share_changes": [],
+                "yearly": [],
+                "weekly_series": ws,
+            }
+        )
+        self.assertNotIn("亏损/无", html)
+        self.assertIn(">300x", html)
+        self.assertIn("亏损(TTM≤0)", html)
+
 if __name__ == "__main__":
     unittest.main()

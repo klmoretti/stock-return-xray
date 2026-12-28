@@ -831,6 +831,11 @@ function renderDualChart() {
   svg.appendChild(el("line", { x1: padL, y1: eBot, x2: W - padR, y2: eBot, stroke: "#cbd5e1" }));
   svg.appendChild(el("text", { x: padL + 6, y: pTop + 14, fill: "#334155", "font-size": fsTitle, "font-weight": 600 }, "后复权含息价 (" + (priceScale === "log" ? "对数" : "线性") + ")"));
   svg.appendChild(el("text", { x: padL + 6, y: eTop + 14, fill: lineTitleCol, "font-size": fsTitle, "font-weight": 600 }, (isPb ? "PB(MRQ)" : "PE(TTM)") + " 估值走势 (" + (priceScale === "log" ? "对数" : "线性") + ")"));
+  if (mVals.length) {
+    const pkVal = Math.max(...mVals), loVal = Math.min(...mVals);
+    const fmtEx = v => v >= 100 ? v.toFixed(1) + "x" : v.toFixed(2) + "x";
+    svg.appendChild(el("text", { x: W - padR - 6, y: eTop + 14, "text-anchor": "end", fill: "#64748b", "font-size": mob ? 10.5 : 10, "font-weight": 600 }, "最高 " + fmtEx(pkVal) + " · 最低 " + fmtEx(loVal)));
+  }
 
   // 十字准星与交互层（同时支持桌面鼠标与手机触摸）
   const cross = el("line", { x1: 0, y1: pTop, x2: 0, y2: eBot, stroke: "#94a3b8", "stroke-width": 1, "stroke-dasharray": "3,3", display: "none" });
@@ -840,6 +845,24 @@ function renderDualChart() {
 
   const uPx = DATA.meta.unit || "元";
   const uYi = DATA.meta.yi_unit || "亿";
+  function fmtPeLabel(p) {
+    if (p.pe != null) return p.pe.toFixed(2) + "x";
+    if (p.np != null && p.np <= 0) return "亏损(TTM≤0)";
+    if (p.np != null && p.np > 0 && p.sh != null && p.sh > 0 && p.c != null) {
+      const raw = (p.c * p.sh) / (p.np * (p.fx || 1));
+      if (raw > 300) return ">300x (约" + raw.toFixed(0) + "x)";
+    }
+    return "无数据";
+  }
+  function fmtPbLabel(p) {
+    if (p.pb != null) return p.pb.toFixed(2) + "x";
+    if (p.eq != null && p.eq <= 0) return "净资产≤0";
+    if (p.eq != null && p.eq > 0 && p.sh != null && p.sh > 0 && p.c != null) {
+      const raw = (p.c * p.sh) / (p.eq * (p.fx || 1));
+      if (raw > 50) return ">50x (约" + raw.toFixed(0) + "x)";
+    }
+    return "无数据";
+  }
 
   function showAtClientX(clientX) {
     const rect = svg.getBoundingClientRect();
@@ -855,8 +878,8 @@ function renderDualChart() {
     } else {
       dotE.setAttribute("display", "none");
     }
-    const peStr = p.pe != null ? p.pe.toFixed(2) + "x" : "无";
-    const pbStr = p.pb != null ? p.pb.toFixed(2) + "x" : "无";
+    const peStr = fmtPeLabel(p);
+    const pbStr = fmtPbLabel(p);
     if (readout) {
       readout.innerHTML =
         "<b>" + p.d + "</b> ｜ 现价 <b>" + fmtPxVal(p.c) + uPx + "</b> ｜ 后复权 <b>" + p.h.toFixed(1) + "</b>" +
@@ -869,7 +892,7 @@ function renderDualChart() {
         '<div style="font-weight:700;margin-bottom:3px">' + p.d + "</div>" +
         "收盘价：<b>" + fmtPxVal(p.c) + " " + uPx + "</b><br>" +
         "后复权：<b>" + p.h.toFixed(2) + "</b><br>" +
-        "PE(TTM)：<b" + (!isPb ? ' style="color:#93c5fd"' : "") + ">" + (p.pe != null ? p.pe.toFixed(2) + "x" : "亏损/无") + "</b><br>" +
+        "PE(TTM)：<b" + (!isPb ? ' style="color:#93c5fd"' : "") + ">" + peStr + "</b><br>" +
         "PB(MRQ)：<b" + (isPb ? ' style="color:#5eead4"' : "") + ">" + pbStr + "</b><br>" +
         "TTM净利：<b>" + (p.np != null ? p.np.toFixed(1) + " " + uYi : "-") + "</b><br>" +
         "归母净资产：<b>" + (p.eq != null ? p.eq.toFixed(1) + " " + uYi : "-") + "</b><br>" +
@@ -886,8 +909,8 @@ function renderDualChart() {
   if (mob && readout && pts.length) {
     const last = pts[pts.length - 1];
     readout.innerHTML =
-      "最新 <b>" + last.d + "</b> ｜ 收盘 <b>" + fmtPxVal(last.c) + uPx + "</b> ｜ PE <b>" + (last.pe != null ? last.pe.toFixed(2) + "x" : "无") +
-      "</b> ｜ PB <b>" + (last.pb != null ? last.pb.toFixed(2) + "x" : "无") +
+      "最新 <b>" + last.d + "</b> ｜ 收盘 <b>" + fmtPxVal(last.c) + uPx + "</b> ｜ PE <b>" + fmtPeLabel(last) +
+      "</b> ｜ PB <b>" + fmtPbLabel(last) +
       "</b><br><span style='color:#64748b'>轻触或左右拖动下方曲线查看任意历史周</span>";
   }
 

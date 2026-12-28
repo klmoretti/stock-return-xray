@@ -831,7 +831,7 @@ def compute_pe_percentiles(
     df_price: pd.DataFrame,
     fin_records: list[FinancialRecord],
     shares_by_date: dict[str, float],
-    max_pe_cap: float = 150.0,
+    max_pe_cap: float = 300.0,
     fx_by_date: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """按周频点时口径计算全历史、近 10 年、近 5 年 PE(TTM) 分位（跨币种采用当日点时汇率）。"""
@@ -1743,7 +1743,7 @@ def build_weekly_series(
     df_price: pd.DataFrame,
     fin_records: list[FinancialRecord],
     shares_by_date: dict[str, float],
-    max_pe_cap: float = 150.0,
+    max_pe_cap: float = 300.0,
     max_pb_cap: float = 50.0,
     fx_by_date: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
