@@ -176,7 +176,7 @@ def _render_memo_section(memo: dict[str, Any] | str | None) -> str:
         parts.append('<div class="memo-grid">')
         for sec in sections:
             st = _esc(sec.get("title") or "")
-            items = sec.get("items") or []
+            items = sec.get("items") or sec.get("bullets") or []
             lis = "".join(f"<li>{_inline_md(x)}</li>" for x in items)
             parts.append(
                 f'<div class="memo-card"><h4>{st}</h4><ul class="memo-list">{lis}</ul></div>'
@@ -198,12 +198,15 @@ def _render_memo_section(memo: dict[str, Any] | str | None) -> str:
             tone = sc.get("tone") or ""
             tone_cls = f"sc-{_esc(tone)}" if tone in ("bear", "base", "bull") else ""
             row_cls = f' class="{tone_cls}"' if tone_cls else ""
+            sc_assump = sc.get("assumption") or sc.get("assumptions") or ""
+            sc_profit = sc.get("profit") or sc.get("net_profit") or "-"
+            sc_mult = sc.get("multiple") or sc.get("pe") or sc.get("valuation") or "-"
             parts.append(
                 f"<tr{row_cls}>"
                 f'<td class="l"><strong>{_inline_md(sc.get("name", ""))}</strong></td>'
-                f'<td class="l">{_inline_md(sc.get("assumption", ""))}</td>'
-                f"<td>{_inline_md(sc.get('profit', '-'))}</td>"
-                f"<td>{_inline_md(sc.get('multiple', '-'))}</td>"
+                f'<td class="l">{_inline_md(sc_assump)}</td>'
+                f"<td>{_inline_md(sc_profit)}</td>"
+                f"<td>{_inline_md(sc_mult)}</td>"
                 f"<td><strong>{_inline_md(sc.get('target', '-'))}</strong></td>"
                 f"<td>{_inline_md(sc.get('upside', '-'))}</td>"
                 "</tr>"
@@ -215,10 +218,10 @@ def _render_memo_section(memo: dict[str, Any] | str | None) -> str:
                 f'<div class="sc-m-target"><strong>{_inline_md(sc.get("target", "-"))}</strong>'
                 f'<span class="sc-m-up">{_inline_md(sc.get("upside", "-"))}</span></div>'
                 "</div>"
-                f'<div class="sc-m-assump">{_inline_md(sc.get("assumption", ""))}</div>'
+                f'<div class="sc-m-assump">{_inline_md(sc_assump)}</div>'
                 '<div class="sc-m-meta">'
-                f"<span>预期净利：<strong>{_inline_md(sc.get('profit', '-'))}</strong></span>"
-                f"<span>合理估值：<strong>{_inline_md(sc.get('multiple', '-'))}</strong></span>"
+                f"<span>预期净利：<strong>{_inline_md(sc_profit)}</strong></span>"
+                f"<span>合理估值：<strong>{_inline_md(sc_mult)}</strong></span>"
                 "</div></div>"
             )
         parts.append("</tbody></table></div>")
@@ -690,6 +693,7 @@ def render_html_report(
                 f"<td>{_fmt_num(est_n, 1)}</td>"
                 f"<td><strong>{_fmt_num(fpe, 1, 'x')}</strong></td></tr>"
             )
+    has_cons = bool(cons_rows or (cons.get("reports") or []))
     if cons_rows:
         n_inst = cons.get("n_inst")
         upd = cons.get("forecast_updated_at") or ""
@@ -701,7 +705,7 @@ def render_html_report(
             f"</tr></thead><tbody>{''.join(cons_rows)}</tbody></table>"
         )
     else:
-        cons_table_html = '<p class="muted">本地 stock_selector.db 暂无该股卖方一致预期，可直接用右侧滑块自定义测算。</p>'
+        cons_table_html = ""
 
     # 近期研报摘要（最多 5 条）
     rep_items = (cons.get("reports") or [])[:5]
@@ -1403,13 +1407,19 @@ details.section > summary::-webkit-details-marker {{ display: none; }}
 </section>
 
 <section id="sec-sim" class="section">
-  <h2>四、机构一致预期 &amp; 交互式估值情景试算器</h2>
-  <div class="two-col">
-    <div>
-      <h4>卖方一致预期快照（本地 stock_selector.db）</h4>
-      {cons_table_html}
-      {rep_html}
-    </div>
+  <h2>{"四、机构一致预期 &amp; 交互式估值情景试算器" if has_cons else "四、交互式估值情景试算器"}</h2>
+  <div class="{"two-col" if has_cons else ""}">
+    {
+        (
+            "<div>"
+            "<h4>卖方一致预期快照</h4>"
+            f"{cons_table_html}"
+            f"{rep_html}"
+            "</div>"
+        )
+        if has_cons
+        else ""
+    }
     <div class="sim-box">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
         <h4 style="margin:0">目标价与赔率实时试算器</h4>

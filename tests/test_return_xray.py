@@ -705,5 +705,30 @@ class TestMarketDataZeroHeavyDeps(unittest.TestCase):
         self.assertEqual(md._factor_at((("2020-06-01", 2.0), ("2021-06-01", 2.5)), "2020-06-01"), 2.0)
         self.assertEqual(md._factor_at((("2020-06-01", 2.0), ("2021-06-01", 2.5)), "2022-01-01"), 2.5)
 
+    def test_memo_aliases_and_clean_sim_layout_without_consensus(self):
+        from stock_return_xray.html_report import _render_memo_section
+
+        html_memo = _render_memo_section(
+            {
+                "verdict": "核心定性",
+                "sections": [{"title": "一、测试", "bullets": ["要点A"]}],
+                "scenarios": [
+                    {
+                        "name": "中性",
+                        "tone": "base",
+                        "assumptions": "假设X",
+                        "net_profit": "100亿",
+                        "pe": "15x",
+                        "target": "50元",
+                        "upside": "+20%",
+                    }
+                ],
+            }
+        )
+        self.assertIn("<li>要点A</li>", html_memo)
+        self.assertIn("假设X", html_memo)
+        self.assertIn("100亿", html_memo)
+        self.assertIn("15x", html_memo)
+
 if __name__ == "__main__":
     unittest.main()

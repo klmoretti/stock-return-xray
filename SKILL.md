@@ -45,7 +45,7 @@ Use your host agent's web search / document reading tools to verify the latest f
 
 ## Step 3: Inject Structured `memo.json` and Render Self-Contained HTML Report
 
-Create `output/<CODE>_memo.json` with keys `title` (optional), `verdict`, `sections` (`[{title, bullets, paragraphs}]`), `scenarios` (`bear` / `base` / `bull`), and `watchlist`, then render a zero-dependency interactive HTML report:
+Create `output/<CODE>_memo.json` with keys `title` (optional), `verdict`, `sections` (`[{title, items}]`), `scenarios` (`[{name, tone: "bear"|"base"|"bull", assumption, profit, multiple, target, upside}]`), and `watchlist`, then render a zero-dependency interactive HTML report:
 
 ```bash
 uv run python scripts/stock_return_xray.py <CODE> --yearly --format html --memo output/<CODE>_memo.json --out output/xray_<CODE>.html
