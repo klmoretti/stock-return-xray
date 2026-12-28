@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>stock-return-xray — A 股 &amp; 港股收益构成 X 光片在线示例</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --teal: #0f766e;
+  --red: #dc2626;
+  --amber: #d97706;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 36px 20px 64px;
+}
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 28px 24px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  margin-bottom: 24px;
+}
+.eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--blue);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 3px 11px;
+  margin-bottom: 10px;
+}
+h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.sub {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.formula {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  color: #1e293b;
+  overflow-x: auto;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pill {
+  font-size: 12.5px;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+  h1 { font-size: 23px; }
+  .hero { padding: 20px; }
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.09);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.code-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.tag-a { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.tag-hk { background: #f0fdfa; color: #115e59; border: 1px solid #99f6e4; }
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+.card p {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 13.8px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.m-box {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.m-lab { font-size: 11px; color: var(--muted); }
+.m-val { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+.box h3 { margin: 0 0 10px; font-size: 16px; }
+pre {
+  margin: 0;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-x: auto;
+}
+.footer {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.footer a { color: var(--blue); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <span class="eyebrow">stock-return-xray · Live Interactive Demos</span>
+    <h1>A 股 &amp; 港股全历史收益构成 X 光片</h1>
+    <p class="sub">
+      在啃财报之前，先把上市以来每一分钱的回报来源拆到误差 <code>&lt; 1e-6</code>：
+      剥离送转拆股幻觉、独立呈现增发摊薄 vs 回购增厚、点时无未来函数 PE(TTM)/PB(MRQ) 估值锚、
+      港股跨币种点时历史汇率与严格几何复利后复权。单页离线 HTML，零外链、桌面与手机自适应。
+    </p>
+    <div class="formula">
+      含息总回报 = 营收增长 × 净利率变化 × 真实股本变动(增发/回购) × PE 变化 × [跨币种汇率] × 纯现金分红再投
+    </div>
+    <div class="pills">
+      <span class="pill">零付费 API Key</span>
+      <span class="pill">仅 3 依赖：requests / numpy / pandas</span>
+      <span class="pill">PE / PB 双轨交互图</span>
+      <span class="pill">内置 AI Agent Skill (SKILL.md)</span>
+      <span class="pill">MIT License</span>
+    </div>
+  </section>
+
+  <section class="grid">
+    <a class="card" href="600519_moutai.html">
+      <div>
+        <div class="card-head">
+          <span class="code-tag tag-a">A 股 · 600519.SH</span>
+          <span style="font-size:12px;color:#64748b">全史 24+ 年 · 剥离 8 次送转</span>
+        </div>
+        <h2>贵州茅台（Kweichow Moutai）</h2>
+        <p>
+          A 股零摊薄现金印钞机样本：完整剥离历史 8 次送转后真实股本 1.00x（含注销式回购），
+          展示 PE(TTM)/PB(MRQ) 双轨历史水位、2026 渠道重构深度研判与情景推演矩阵。
+        </p>
+        <div class="metrics">
+          <div class="m-box"><div class="m-lab">真实股本</div><div class="m-val">1.00x 零抽血</div></div>
+          <div class="m-box"><div class="m-lab">估值切换</div><div class="m-val">PE / PB 双轨</div></div>
+          <div class="m-box"><div class="m-lab">研判注入</div><div class="m-val">含情景矩阵</div></div>
+        </div>
+      </div>
+      <span class="cta">打开完整交互式 X 光片研报 →</span>
+    </a>
+
+    <a class="card" href="00700_tencent.html">
+      <div>
+        <div class="card-head">
+          <span class="code-tag tag-hk">港股 · 00700.HK</span>
+          <span style="font-size:12px;color:#64748b">全史 21+ 年 · 跨币种 6 因子</span>
+        </div>
+        <h2>腾讯控股（Tencent Holdings）</h2>
+        <p>
+          港股高阶适配样本：自动剥离 2014 年 1 拆 5 与美团实物派息，按新浪点时历史日线汇率计算真实
+          PE/PB 并拆出第 6 因子「汇率变动」，含 SOTP 账本与 AI CapEx 深度研判。
+        </p>
+        <div class="metrics">
+          <div class="m-box"><div class="m-lab">拆股剥离</div><div class="m-val">1 拆 5 + 回购</div></div>
+          <div class="m-box"><div class="m-lab">跨币种口径</div><div class="m-val">点时历史汇率</div></div>
+          <div class="m-box"><div class="m-lab">复权引擎</div><div class="m-val">严格几何复利</div></div>
+        </div>
+      </div>
+      <span class="cta">打开完整交互式 X 光片研报 →</span>
+    </a>
+  </section>
+
+  <section class="box">
+    <h3>30 秒本地体验 / 接入 AI Agent Skill</h3>
+    <pre>git clone https://github.com/klmoretti/stock-return-xray.git
+cd stock-return-xray
+uv sync
+
+# 终端跑 A 股 Markdown X 光片
+uv run stock-return-xray 600519 --yearly
+
+# 一键生成离线交互式 HTML 研报（支持 A 股 6 位 &amp; 港股 5 位）
+uv run stock-return-xray 00700.HK --format html --out output/xray_00700.html</pre>
+  </section>
+
+  <footer class="footer">
+    <a href="https://github.com/klmoretti/stock-return-xray">GitHub Repository</a> ·
+    <a href="https://github.com/klmoretti/stock-return-xray/blob/main/SKILL.md">SKILL.md</a> ·
+    仅供个人量化与财务研究参考，不构成任何投资建议
+  </footer>
+</div>
+</body>
+</html>
